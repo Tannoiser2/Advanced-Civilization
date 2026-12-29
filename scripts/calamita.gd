@@ -144,10 +144,16 @@ static func perdi(m: Motore, g: int, punti: int, aree: Array = [], epidemia := f
 		return 0
 	var tolti := 0
 	var dove: Array = aree if not aree.is_empty() else m.s["in_gioco"]
-	# 1. pedine in più rispetto al sostegno delle città, dalle aree più affollate
+	# Si tolgono pedine finché restano 2 pedine per città; arrivati a quel punto conviene cedere una città
+	# (che vale 5 punti) invece di altre pedine: altrimenti le città cadrebbero comunque per mancanza di sostegno,
+	# senza contare per la calamità.
 	var sic := 0
-	while tolti < punti and sic < 200:
+	while tolti < punti and sic < 300:
 		sic += 1
+		var cit: Array = []
+		for a in dove:
+			if m.citta(a) == g and (solo_citta_rovinabili.is_empty() or solo_citta_rovinabili.has(a)):
+				cit.append(a)
 		var best := -1
 		var bv := -1
 		for a in dove:
@@ -159,30 +165,27 @@ static func perdi(m: Motore, g: int, punti: int, aree: Array = [], epidemia := f
 			if p > bv:
 				bv = p
 				best = a
-		if best < 0:
-			break
-		# non togliere pedine se così si perderebbero città e mancano pochi punti a una città intera
-		m._togli(best, g, 1)
-		tolti += 1
-	# 2. città (ridotte o eliminate), se servono ancora punti
-	sic = 0
-	while tolti < punti and sic < 20:
-		sic += 1
-		var cit: Array = []
-		for a in dove:
-			if m.citta(a) == g and (solo_citta_rovinabili.is_empty() or solo_citta_rovinabili.has(a)):
-				cit.append(a)
+		var al_limite := m.n_citta(g) > 0 and m.pedine_tot(g) <= 2 * m.n_citta(g)
+		if best >= 0 and not (al_limite and not cit.is_empty()):
+			m._togli(best, g, 1)
+			tolti += 1
+			continue
 		if cit.is_empty():
-			break
+			if best < 0:
+				break
+			m._togli(best, g, 1)
+			tolti += 1
+			continue
 		var manca := punti - tolti
-		# riduzione: vale 5 meno le pedine messe al suo posto
+		# si cede la città dell'area più fertile: lascia più pedine e si ricostruisce prima
+		cit.sort_custom(func(x, y): return m.limite_base(x) > m.limite_base(y))
 		var a: int = cit[0]
 		var valore_rid := 5 - mini(m.limite_base(a) + (1 if m.ha(g, "agricoltura") else 0), int(m.s["g"][g]["riserva"]))
 		if epidemia:
 			m.elimina_citta(a)
 			m._metti(a, g, 1)
 			tolti += 4
-		elif manca >= 5 or valore_rid <= 0:
+		elif valore_rid <= 0:
 			m.elimina_citta(a)
 			tolti += 5
 		else:
