@@ -1,0 +1,1346 @@
+{
+ "civilta": {
+  "ceramica": {
+   "id": "ceramica",
+   "nome": "Ceramica",
+   "gruppi": [
+    "C"
+   ],
+   "costo": 45,
+   "pre": null,
+   "effetto": "In Carestia riduci la perdita di 4 punti unità per ogni carta Grano che hai.",
+   "crediti": {
+    "tessitura": 10,
+    "metallurgia": 10,
+    "agricoltura": 10,
+    "strade": 10,
+    "miniere": 10,
+    "ingegneria": 10,
+    "democrazia": 10,
+    "monoteismo": 10
+   }
+  },
+  "tessitura": {
+   "id": "tessitura",
+   "nome": "Tessitura",
+   "gruppi": [
+    "C"
+   ],
+   "costo": 45,
+   "pre": null,
+   "effetto": "Le navi entrano in un'area in più (5 invece di 4).",
+   "crediti": {
+    "ceramica": 10,
+    "metallurgia": 10,
+    "agricoltura": 10,
+    "strade": 10,
+    "miniere": 10,
+    "ingegneria": 10,
+    "democrazia": 10,
+    "monoteismo": 10
+   }
+  },
+  "metallurgia": {
+   "id": "metallurgia",
+   "nome": "Metallurgia",
+   "gruppi": [
+    "C"
+   ],
+   "costo": 80,
+   "pre": null,
+   "effetto": "Nei conflitti togli le pedine dopo chi non ha Metallurgia.",
+   "crediti": {
+    "ceramica": 10,
+    "tessitura": 10,
+    "agricoltura": 10,
+    "strade": 10,
+    "miniere": 10,
+    "ingegneria": 10,
+    "democrazia": 10,
+    "esercito": 20,
+    "monoteismo": 10
+   }
+  },
+  "agricoltura": {
+   "id": "agricoltura",
+   "nome": "Agricoltura",
+   "gruppi": [
+    "C"
+   ],
+   "costo": 110,
+   "pre": null,
+   "effetto": "Limite di popolazione +1 nelle aree che occupi da solo; una pedina in più al posto delle città ridotte.",
+   "crediti": {
+    "ceramica": 10,
+    "tessitura": 10,
+    "metallurgia": 10,
+    "strade": 10,
+    "miniere": 10,
+    "ingegneria": 10,
+    "democrazia": 10,
+    "monoteismo": 10
+   }
+  },
+  "strade": {
+   "id": "strade",
+   "nome": "Strade",
+   "gruppi": [
+    "C"
+   ],
+   "costo": 140,
+   "pre": "ingegneria",
+   "effetto": "Le pedine possono attraversare un'area di terra libera da avversari ed entrare in una seconda. Aggrava Epidemia, Disordini civili e Iconoclastia.",
+   "crediti": {
+    "ceramica": 10,
+    "tessitura": 10,
+    "metallurgia": 10,
+    "agricoltura": 10,
+    "miniere": 10,
+    "ingegneria": 10,
+    "democrazia": 10,
+    "monoteismo": 10
+   }
+  },
+  "miniere": {
+   "id": "miniere",
+   "nome": "Miniere",
+   "gruppi": [
+    "C"
+   ],
+   "costo": 180,
+   "pre": "ingegneria",
+   "effetto": "Una volta per turno una serie di Ferro, Bronzo, Argento, Gemme o Oro vale come se avesse una carta in più. Aggrava la Rivolta degli schiavi.",
+   "crediti": {
+    "ceramica": 10,
+    "tessitura": 10,
+    "metallurgia": 10,
+    "agricoltura": 10,
+    "strade": 10,
+    "ingegneria": 10,
+    "democrazia": 10,
+    "monoteismo": 10
+   }
+  },
+  "ingegneria": {
+   "id": "ingegneria",
+   "nome": "Ingegneria",
+   "gruppi": [
+    "C",
+    "S"
+   ],
+   "costo": 140,
+   "pre": null,
+   "effetto": "Attacchi una città con 6 pedine (diventa 5); le tue città resistono fino a 8 (diventano 7). Riduce Terremoto e Alluvione.",
+   "crediti": {
+    "ceramica": 10,
+    "tessitura": 10,
+    "metallurgia": 10,
+    "agricoltura": 10,
+    "strade": 10,
+    "miniere": 10,
+    "astronomia": 20,
+    "monetazione": 20,
+    "medicina": 20,
+    "matematica": 20,
+    "democrazia": 10,
+    "filosofia": 20,
+    "monoteismo": 10,
+    "teologia": 20
+   }
+  },
+  "astronomia": {
+   "id": "astronomia",
+   "nome": "Astronomia",
+   "gruppi": [
+    "S"
+   ],
+   "costo": 80,
+   "pre": null,
+   "effetto": "Le navi possono attraversare il mare aperto.",
+   "crediti": {
+    "ingegneria": 20,
+    "monetazione": 20,
+    "medicina": 20,
+    "matematica": 20,
+    "filosofia": 20,
+    "teologia": 20
+   }
+  },
+  "monetazione": {
+   "id": "monetazione",
+   "nome": "Monetazione",
+   "gruppi": [
+    "S"
+   ],
+   "costo": 110,
+   "pre": null,
+   "effetto": "Ogni turno puoi fissare le tasse a 1, 2 o 3 pedine per città.",
+   "crediti": {
+    "ingegneria": 20,
+    "astronomia": 20,
+    "medicina": 20,
+    "matematica": 20,
+    "filosofia": 20,
+    "teologia": 20
+   }
+  },
+  "medicina": {
+   "id": "medicina",
+   "nome": "Medicina",
+   "gruppi": [
+    "S"
+   ],
+   "costo": 140,
+   "pre": null,
+   "effetto": "In Epidemia perdi 8 punti unità in meno come vittima principale, 5 come secondaria.",
+   "crediti": {
+    "ingegneria": 20,
+    "astronomia": 20,
+    "monetazione": 20,
+    "matematica": 20,
+    "filosofia": 20,
+    "teologia": 20
+   }
+  },
+  "matematica": {
+   "id": "matematica",
+   "nome": "Matematica",
+   "gruppi": [
+    "S",
+    "A"
+   ],
+   "costo": 230,
+   "pre": null,
+   "effetto": "",
+   "crediti": {
+    "ingegneria": 20,
+    "astronomia": 20,
+    "monetazione": 20,
+    "medicina": 20,
+    "teatro": 5,
+    "musica": 5,
+    "architettura": 5,
+    "scrittura": 5,
+    "diritto": 5,
+    "filosofia": 25,
+    "misticismo": 5,
+    "illuminazione": 10,
+    "teologia": 25
+   }
+  },
+  "teatro": {
+   "id": "teatro",
+   "nome": "Teatro e Poesia",
+   "gruppi": [
+    "A"
+   ],
+   "costo": 60,
+   "pre": null,
+   "effetto": "In Guerra civile la tua fazione cresce di 5 punti; in Disordini civili riduci una città in meno.",
+   "crediti": {
+    "matematica": 5,
+    "musica": 5,
+    "architettura": 5,
+    "scrittura": 20,
+    "diritto": 5,
+    "democrazia": 10,
+    "misticismo": 5,
+    "illuminazione": 10
+   }
+  },
+  "musica": {
+   "id": "musica",
+   "nome": "Musica",
+   "gruppi": [
+    "A"
+   ],
+   "costo": 60,
+   "pre": null,
+   "effetto": "In Guerra civile la tua fazione cresce di 5 punti; in Disordini civili riduci una città in meno.",
+   "crediti": {
+    "matematica": 20,
+    "teatro": 5,
+    "architettura": 5,
+    "scrittura": 5,
+    "diritto": 5,
+    "democrazia": 10,
+    "filosofia": 20,
+    "misticismo": 5,
+    "illuminazione": 10
+   }
+  },
+  "architettura": {
+   "id": "architettura",
+   "nome": "Architettura",
+   "gruppi": [
+    "A"
+   ],
+   "costo": 120,
+   "pre": null,
+   "effetto": "Una volta per turno il Tesoro può pagare fino a metà delle pedine per costruire una città.",
+   "crediti": {
+    "matematica": 5,
+    "teatro": 5,
+    "musica": 5,
+    "scrittura": 5,
+    "diritto": 15,
+    "democrazia": 10,
+    "misticismo": 5,
+    "illuminazione": 10
+   }
+  },
+  "scrittura": {
+   "id": "scrittura",
+   "nome": "Scrittura",
+   "gruppi": [
+    "A",
+    "V"
+   ],
+   "costo": 110,
+   "pre": null,
+   "effetto": "",
+   "crediti": {
+    "matematica": 5,
+    "teatro": 5,
+    "musica": 5,
+    "architettura": 5,
+    "diritto": 25,
+    "democrazia": 25,
+    "filosofia": 25,
+    "misticismo": 5,
+    "illuminazione": 10
+   }
+  },
+  "diritto": {
+   "id": "diritto",
+   "nome": "Diritto",
+   "gruppi": [
+    "V"
+   ],
+   "costo": 170,
+   "pre": null,
+   "effetto": "In Disordini civili e in Iconoclastia ed eresia riduci una città in meno.",
+   "crediti": {}
+  },
+  "democrazia": {
+   "id": "democrazia",
+   "nome": "Democrazia",
+   "gruppi": [
+    "V"
+   ],
+   "costo": 200,
+   "pre": "diritto",
+   "effetto": "Niente rivolte fiscali. In Guerra civile la tua fazione cresce di 10 punti; in Disordini civili riduci una città in meno.",
+   "crediti": {}
+  },
+  "esercito": {
+   "id": "esercito",
+   "nome": "Esercito",
+   "gruppi": [
+    "V"
+   ],
+   "costo": 180,
+   "pre": null,
+   "effetto": "Costruisci le navi e muovi dopo chi non ha Esercito. In Disordini civili riduci una città in più; dopo una Guerra civile ogni fazione perde altri 5 punti.",
+   "crediti": {}
+  },
+  "filosofia": {
+   "id": "filosofia",
+   "nome": "Filosofia",
+   "gruppi": [
+    "V"
+   ],
+   "costo": 240,
+   "pre": "diritto",
+   "effetto": "In Guerra civile la prima fazione è di 15 punti scelti da chi ne approfitta. In Iconoclastia riduci una città in meno; da vittima secondaria non più di una.",
+   "crediti": {}
+  },
+  "misticismo": {
+   "id": "misticismo",
+   "nome": "Misticismo",
+   "gruppi": [
+    "R",
+    "A"
+   ],
+   "costo": 50,
+   "pre": null,
+   "effetto": "In Superstizione riduci solo 2 città.",
+   "crediti": {
+    "matematica": 5,
+    "teatro": 5,
+    "musica": 5,
+    "architettura": 5,
+    "scrittura": 5,
+    "deismo": 15,
+    "illuminazione": 15,
+    "monoteismo": 15,
+    "teologia": 15
+   }
+  },
+  "deismo": {
+   "id": "deismo",
+   "nome": "Deismo",
+   "gruppi": [
+    "R"
+   ],
+   "costo": 80,
+   "pre": null,
+   "effetto": "In Superstizione riduci solo una città.",
+   "crediti": {
+    "illuminazione": 15,
+    "monoteismo": 15,
+    "teologia": 15
+   }
+  },
+  "illuminazione": {
+   "id": "illuminazione",
+   "nome": "Illuminazione",
+   "gruppi": [
+    "R"
+   ],
+   "costo": 150,
+   "pre": null,
+   "effetto": "La Superstizione non ha effetto; nella Rivolta degli schiavi le pedine bloccate sono 10.",
+   "crediti": {
+    "monoteismo": 15,
+    "teologia": 15
+   }
+  },
+  "monoteismo": {
+   "id": "monoteismo",
+   "nome": "Monoteismo",
+   "gruppi": [
+    "R"
+   ],
+   "costo": 220,
+   "pre": "illuminazione",
+   "effetto": "Dopo le calamità converti un'area adiacente (se l'avversario non ha Monoteismo o Teologia). In Iconoclastia riduci una città in più.",
+   "crediti": {}
+  },
+  "teologia": {
+   "id": "teologia",
+   "nome": "Teologia",
+   "gruppi": [
+    "R"
+   ],
+   "costo": 250,
+   "pre": "illuminazione",
+   "effetto": "Annulla il Monoteismo contro di te. In Iconoclastia riduci 3 città in meno e non puoi esserne vittima secondaria.",
+   "crediti": {}
+  }
+ },
+ "gruppi": {
+  "A": "Arti",
+  "C": "Artigianato",
+  "S": "Scienze",
+  "V": "Civica",
+  "R": "Religione"
+ },
+ "merci": {
+  "ocra": {
+   "id": "ocra",
+   "nome": "Ocra",
+   "valore": 1,
+   "quante": 7,
+   "miniera": false
+  },
+  "pelli": {
+   "id": "pelli",
+   "nome": "Pelli",
+   "valore": 1,
+   "quante": 7,
+   "miniera": false
+  },
+  "ferro": {
+   "id": "ferro",
+   "nome": "Ferro",
+   "valore": 2,
+   "quante": 8,
+   "miniera": true
+  },
+  "papiro": {
+   "id": "papiro",
+   "nome": "Papiro",
+   "valore": 2,
+   "quante": 7,
+   "miniera": false
+  },
+  "sale": {
+   "id": "sale",
+   "nome": "Sale",
+   "valore": 3,
+   "quante": 9,
+   "miniera": false
+  },
+  "legname": {
+   "id": "legname",
+   "nome": "Legname",
+   "valore": 3,
+   "quante": 8,
+   "miniera": false
+  },
+  "grano": {
+   "id": "grano",
+   "nome": "Grano",
+   "valore": 4,
+   "quante": 8,
+   "miniera": false
+  },
+  "olio": {
+   "id": "olio",
+   "nome": "Olio",
+   "valore": 4,
+   "quante": 7,
+   "miniera": false
+  },
+  "stoffa": {
+   "id": "stoffa",
+   "nome": "Stoffa",
+   "valore": 5,
+   "quante": 7,
+   "miniera": false
+  },
+  "vino": {
+   "id": "vino",
+   "nome": "Vino",
+   "valore": 5,
+   "quante": 6,
+   "miniera": false
+  },
+  "bronzo": {
+   "id": "bronzo",
+   "nome": "Bronzo",
+   "valore": 6,
+   "quante": 6,
+   "miniera": true
+  },
+  "argento": {
+   "id": "argento",
+   "nome": "Argento",
+   "valore": 6,
+   "quante": 5,
+   "miniera": true
+  },
+  "spezie": {
+   "id": "spezie",
+   "nome": "Spezie",
+   "valore": 7,
+   "quante": 6,
+   "miniera": false
+  },
+  "resina": {
+   "id": "resina",
+   "nome": "Resina",
+   "valore": 7,
+   "quante": 5,
+   "miniera": false
+  },
+  "gemme": {
+   "id": "gemme",
+   "nome": "Gemme",
+   "valore": 8,
+   "quante": 5,
+   "miniera": true
+  },
+  "tintura": {
+   "id": "tintura",
+   "nome": "Tintura",
+   "valore": 8,
+   "quante": 4,
+   "miniera": false
+  },
+  "oro": {
+   "id": "oro",
+   "nome": "Oro",
+   "valore": 9,
+   "quante": 5,
+   "miniera": true
+  },
+  "avorio": {
+   "id": "avorio",
+   "nome": "Avorio",
+   "valore": 9,
+   "quante": 4,
+   "miniera": false
+  }
+ },
+ "calamita": {
+  "eruzione": {
+   "id": "eruzione",
+   "nome": "Eruzione vulcanica o Terremoto",
+   "livello": 2,
+   "scambiabile": false,
+   "effetto": "Se hai città in un'area toccata da un vulcano, il vulcano erutta e distrugge tutto nelle aree che tocca. Altrimenti un terremoto distrugge una tua città e ne riduce una di un altro giocatore in un'area adiacente. Ingegneria: il terremoto riduce soltanto, e chi ce l'ha non è vittima secondaria."
+  },
+  "tradimento": {
+   "id": "tradimento",
+   "nome": "Tradimento",
+   "livello": 2,
+   "scambiabile": true,
+   "effetto": "Una città della vittima passa a chi le ha dato la carta (che la sceglie). Se nessuno gliel'ha data, una sua città è ridotta."
+  },
+  "carestia": {
+   "id": "carestia",
+   "nome": "Carestia",
+   "livello": 3,
+   "scambiabile": false,
+   "effetto": "La vittima perde 10 punti unità e fa perdere 20 punti agli altri, non più di 8 a testa. Ceramica: 4 punti in meno per ogni carta Grano (mostrata, non usabile fino al turno dopo)."
+  },
+  "superstizione": {
+   "id": "superstizione",
+   "nome": "Superstizione",
+   "livello": 3,
+   "scambiabile": true,
+   "effetto": "Tre città della vittima sono ridotte. Misticismo: due; Deismo: una; Illuminazione: nessuna."
+  },
+  "guerra_civile": {
+   "id": "guerra_civile",
+   "nome": "Guerra civile",
+   "livello": 4,
+   "scambiabile": false,
+   "effetto": "La nazione si divide in due fazioni: la vittima sceglie 15 punti (+5 Musica, +5 Teatro e Poesia, +10 Democrazia), chi ha più unità in riserva ne aggiunge 20. La vittima tiene una fazione, l'altra passa a quel giocatore. Filosofia: la prima fazione è di 15 punti scelti dall'avversario. Esercito: ogni fazione perde altri 5 punti."
+  },
+  "rivolta_schiavi": {
+   "id": "rivolta_schiavi",
+   "nome": "Rivolta degli schiavi",
+   "livello": 4,
+   "scambiabile": true,
+   "effetto": "15 pedine della vittima non possono sostenere le città per questa fase (+5 con Miniere, -5 con Illuminazione)."
+  },
+  "alluvione": {
+   "id": "alluvione",
+   "nome": "Alluvione",
+   "livello": 5,
+   "scambiabile": false,
+   "effetto": "La vittima perde fino a 17 punti sulla pianura alluvionale dove ne ha di più, e altri 10 li perdono gli altri lì. Le città sui siti neri sono al sicuro. Senza unità in pianura perde una città costiera. Ingegneria: al massimo 7 punti; la città costiera è solo ridotta."
+  },
+  "orde_barbariche": {
+   "id": "orde_barbariche",
+   "nome": "Orde barbariche",
+   "livello": 5,
+   "scambiabile": true,
+   "effetto": "15 pedine barbariche arrivano nell'area di partenza della vittima che le fa più danno, combattono e avanzano finché ne hanno in eccesso. Creta non può esserne vittima."
+  },
+  "epidemia": {
+   "id": "epidemia",
+   "nome": "Epidemia",
+   "livello": 6,
+   "scambiabile": true,
+   "effetto": "La vittima perde 16 punti e fa perdere 25 punti agli altri, non più di 10 a testa (non a chi le ha dato la carta). In ogni area colpita resta almeno una pedina. Medicina: -8 (principale) / -5 (secondaria); Strade: +5."
+  },
+  "disordini_civili": {
+   "id": "disordini_civili",
+   "nome": "Disordini civili",
+   "livello": 7,
+   "scambiabile": true,
+   "effetto": "Tutte le città della vittima tranne 3 sono ridotte. Una in meno per Musica, Teatro e Poesia, Diritto e Democrazia; una in più per Esercito e per Strade."
+  },
+  "iconoclastia": {
+   "id": "iconoclastia",
+   "nome": "Iconoclastia ed eresia",
+   "livello": 8,
+   "scambiabile": true,
+   "effetto": "Quattro città della vittima sono ridotte (-1 Diritto, -1 Filosofia, -3 Teologia, +1 Monoteismo, +1 Strade). Inoltre fa ridurre due città degli altri (non a chi le ha dato la carta né a chi ha Teologia; con Filosofia al massimo una)."
+  },
+  "pirateria": {
+   "id": "pirateria",
+   "nome": "Pirateria",
+   "livello": 9,
+   "scambiabile": true,
+   "effetto": "Due città costiere della vittima, scelte da chi le ha dato la carta, diventano città pirata; altre due città costiere di due altri giocatori, scelte dalla vittima, fanno la stessa fine."
+  }
+ },
+ "nazioni": [
+  {
+   "id": "africa",
+   "nome": "Africa",
+   "colore": "#8a4a33",
+   "ordine": 0,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1300
+    },
+    {
+     "e": 4,
+     "p": 1600
+    },
+    {
+     "e": 4,
+     "p": 1600
+    }
+   ]
+  },
+  {
+   "id": "italia",
+   "nome": "Italia",
+   "colore": "#b9597e",
+   "ordine": 1,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1400
+    },
+    {
+     "e": 4,
+     "p": 1700
+    },
+    {
+     "e": 4,
+     "p": 1700
+    }
+   ]
+  },
+  {
+   "id": "illiria",
+   "nome": "Illiria",
+   "colore": "#e9cf5c",
+   "ordine": 2,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1200
+    },
+    {
+     "e": 4,
+     "p": 1500
+    },
+    {
+     "e": 4,
+     "p": 1800
+    },
+    {
+     "e": 4,
+     "p": 1800
+    }
+   ]
+  },
+  {
+   "id": "tracia",
+   "nome": "Tracia",
+   "colore": "#a3a5a8",
+   "ordine": 3,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1200
+    },
+    {
+     "e": 4,
+     "p": 1400
+    },
+    {
+     "e": 4,
+     "p": 1700
+    },
+    {
+     "e": 4,
+     "p": 1700
+    }
+   ]
+  },
+  {
+   "id": "creta",
+   "nome": "Creta",
+   "colore": "#4f5a2e",
+   "ordine": 4,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1300
+    },
+    {
+     "e": 4,
+     "p": 1600
+    },
+    {
+     "e": 4,
+     "p": 1600
+    }
+   ]
+  },
+  {
+   "id": "asia",
+   "nome": "Asia",
+   "colore": "#df914e",
+   "ordine": 5,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1200
+    },
+    {
+     "e": 4,
+     "p": 1500
+    },
+    {
+     "e": 4,
+     "p": 1800
+    },
+    {
+     "e": 4,
+     "p": 1800
+    }
+   ]
+  },
+  {
+   "id": "assiria",
+   "nome": "Assiria",
+   "colore": "#7fb3cc",
+   "ordine": 6,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1500
+    },
+    {
+     "e": 4,
+     "p": 1800
+    },
+    {
+     "e": 4,
+     "p": 1800
+    }
+   ]
+  },
+  {
+   "id": "babilonia",
+   "nome": "Babilonia",
+   "colore": "#9a87bb",
+   "ordine": 7,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1600
+    },
+    {
+     "e": 4,
+     "p": 1900
+    },
+    {
+     "e": 4,
+     "p": 1900
+    }
+   ]
+  },
+  {
+   "id": "egitto",
+   "nome": "Egitto",
+   "colore": "#4c646c",
+   "ordine": 8,
+   "caselle": [
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 0,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 1,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 2,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 3,
+     "p": 0
+    },
+    {
+     "e": 4,
+     "p": 1300
+    },
+    {
+     "e": 4,
+     "p": 1600
+    },
+    {
+     "e": 4,
+     "p": 1900
+    },
+    {
+     "e": 4,
+     "p": 1900
+    }
+   ]
+  }
+ ],
+ "epoche": [
+  "Età della pietra",
+  "Età del bronzo antico",
+  "Età del bronzo tardo",
+  "Età del ferro antico",
+  "Età del ferro tardo"
+ ]
+}
