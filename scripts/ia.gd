@@ -144,22 +144,27 @@ static func _nemici_in(m: Motore, a: int, g: int) -> int:
 
 static func muovi(m: Motore, g: int, forza: int) -> void:
 	var sic := 0
-	# 1. città: radunare 6 pedine sui siti
+	# 1. città: radunare 6 pedine sui siti (i «cantieri» non si toccano più in questo turno)
+	var cantieri: Array = []
 	while sic < 12:
 		sic += 1
-		if not _piano_citta(m, g):
+		if not _piano_citta(m, g, cantieri):
 			break
+	# 1b. città senza sito (12 pedine) dove le pedine abbondano
+	_piano_citta_grande(m, g, cantieri)
 	# 2. attacchi (esperti e maestri): città nemiche deboli
 	if forza >= 2:
-		_attacchi(m, g, forza)
+		_attacchi(m, g, forza, cantieri)
+	# 2b. preparare le città del turno dopo: le pedine lontane si avvicinano ai siti liberi
+	var obiettivi := _avvicina(m, g, cantieri)
 	# 3. le pedine oltre il limite vanno nelle aree vicine vuote o con spazio
-	_sfoga_eccedenze(m, g, forza)
-	# 4. espansione: una pedina nelle aree vuote vicine
-	_espandi(m, g)
+	_sfoga_eccedenze(m, g, forza, cantieri)
+	# 4. espansione: una pedina nelle aree vuote vicine (non da chi prepara una città)
+	_espandi(m, g, obiettivi + cantieri)
 	# 5. via mare
-	_viaggi_per_mare(m, g)
+	_viaggi_per_mare(m, g, cantieri)
 	# 6. riserva: se non basterà per le tasse, le pedine in più entrano nelle città (tornano in riserva)
-	_proteggi_riserva(m, g)
+	_proteggi_riserva(m, g, cantieri)
 
 static func _sorgenti(m: Motore, g: int, verso: int, escludi: Array) -> Array:
 	var r: Array = []
@@ -174,7 +179,19 @@ static func _sorgenti(m: Motore, g: int, verso: int, escludi: Array) -> Array:
 			r.append(a)
 	return r
 
-static func _piano_citta(m: Motore, g: int) -> bool:
+## Pedine che resteranno sulla mappa dopo le eccedenze (quelle oltre il limite e quelle nelle città se ne vanno)
+static func sostegno_dopo(m: Motore, g: int, escludi: int = -1) -> int:
+	var t := 0
+	for a in m.aree_di(g):
+		if a == escludi or m.citta(a) >= 0:
+			continue
+		var lim := m.limite(a, g)
+		if m.occupanti(a).size() > 1:
+			lim = mini(lim, maxi(0, m.limite_base(a) - (m.totale(a) - m.pedine(a, g))))
+		t += mini(m.pedine(a, g), lim)
+	return t
+
+static func _piano_citta(m: Motore, g: int, cantieri: Array) -> bool:
 	if int(m.s["g"][g]["citta_r"]) <= 0:
 		return false
 	var cand: Array = []
@@ -183,18 +200,20 @@ static func _piano_citta(m: Motore, g: int) -> bool:
 			continue
 		if _nemici_in(m, a, g) > 0:
 			continue
+		if cantieri.has(a):
+			continue
 		var qui := m.pedine(a, g)
 		if qui >= 6:
+			cantieri.append(a)
 			continue
 		var serve := 6 - qui
 		var disp := 0
-		for b in _sorgenti(m, g, a, []):
+		for b in _sorgenti(m, g, a, cantieri):
 			disp += m.libere(b, g)
 		if disp < serve:
 			continue
-		# sostegno: dopo la città servono 2 pedine per ogni città
-		var dopo := m.pedine_tot(g) - 6
-		if dopo < 2 * (m.n_citta(g) + 1):
+		# sostegno: dopo la città (e dopo le eccedenze) servono 2 pedine per ogni città
+		if sostegno_dopo(m, g, a) - serve < 2 * (m.n_citta(g) + 1) + 3:
 			continue
 		cand.append([a, serve, float(m.limite_base(a)) + (2.0 if m.sito(a) == "nero" else 0.0) - float(serve) * 0.3])
 	if cand.is_empty():
@@ -202,7 +221,8 @@ static func _piano_citta(m: Motore, g: int) -> bool:
 	cand.sort_custom(func(x, y): return float(x[2]) > float(y[2]))
 	var a: int = cand[0][0]
 	var serve: int = cand[0][1]
-	var srcs := _sorgenti(m, g, a, [])
+	cantieri.append(a)
+	var srcs := _sorgenti(m, g, a, cantieri)
 	# prima chi ha pedine in eccesso, poi chi non ha un sito da difendere, poi chi ne ha di più
 	srcs.sort_custom(func(x, y):
 		var ex := m.pedine(x, g) - m.limite(x, g)
@@ -225,8 +245,114 @@ static func _piano_citta(m: Motore, g: int) -> bool:
 				serve -= n
 	return true
 
-static func _attacchi(m: Motore, g: int, forza: int) -> void:
+## Siti liberi che non si raggiungono in un turno: le pedine a due passi entrano nelle aree vicine al sito
+## (senza superare il limite, così non si perdono), pronte per la città del turno dopo.
+static func _avvicina(m: Motore, g: int, cantieri: Array) -> Array:
+	var obiettivi: Array = []
+	if int(m.s["g"][g]["citta_r"]) <= 0:
+		return obiettivi
+	var cand: Array = []
+	var mie := m.aree_di(g)
+	var visti := {}
+	for a in mie:
+		for b in [a] + m.adiacenti(a) + _a_due_passi(m, a):
+			if visti.has(b):
+				continue
+			visti[b] = true
+			if cantieri.has(b) or not m.in_gioco(b) or not m.e_terra(b) or m.citta(b) >= 0 or m.sito(b) == "" or _nemici_in(m, b, g) > 0:
+				continue
+			var vicino := m.pedine(b, g)
+			for c in m.adiacenti(b):
+				if _nemici_in(m, c, g) == 0:
+					vicino += m.pedine(c, g)
+			var lontano := 0
+			for c in _a_due_passi(m, b):
+				if _nemici_in(m, c, g) == 0 and m.citta(c) != g:
+					lontano += maxi(0, m.pedine(c, g) - 1)
+			if vicino + lontano < 7:
+				continue
+			cand.append([b, float(m.limite_base(b)) + float(vicino) * 0.5])
+	cand.sort_custom(func(x, y): return float(x[1]) > float(y[1]))
+	for k in mini(2, cand.size()):
+		var b: int = cand[k][0]
+		obiettivi.append(b)
+		var manca := 7 - m.pedine(b, g)
+		for c in m.adiacenti(b):
+			if _nemici_in(m, c, g) == 0:
+				manca -= m.pedine(c, g)
+		if manca <= 0:
+			continue
+		for c in m.adiacenti(b):
+			if manca <= 0:
+				break
+			if not m.in_gioco(c) or not m.e_terra(c) or _nemici_in(m, c, g) > 0 or m.citta(c) >= 0:
+				continue
+			var spazio := m.limite(c, g) - m.pedine(c, g)
+			if spazio <= 0:
+				continue
+			for d in m.adiacenti(c):
+				if spazio <= 0 or manca <= 0:
+					break
+				if d == b or cantieri.has(d) or m.pedine(d, g) <= 0 or m.citta(d) == g:
+					continue
+				var lascia := 0 if m.pedine(d, g) > m.limite(d, g) else 1
+				if m.sito(d) != "" and m.citta(d) < 0:
+					lascia = maxi(lascia, mini(m.pedine(d, g), 2))
+				var n := mini(mini(m.libere(d, g) - lascia, spazio), manca)
+				if n > 0 and m.destinazioni(g, d).get(c, "") in ["terra", "strade"]:
+					if m.azione(g, {"k": "mossa", "da": d, "a": c, "n": n}) == "":
+						spazio -= n
+						manca -= n
+	return obiettivi
+
+static func _a_due_passi(m: Motore, a: int) -> Array:
+	var r: Array = []
+	var vic := m.adiacenti(a)
+	for b in vic:
+		for c in m.adiacenti(b):
+			if c != a and not vic.has(c) and not r.has(c):
+				r.append(c)
+	return r
+
+## Città senza sito: servono 12 pedine (le eccedenze si perderebbero comunque).
+static func _piano_citta_grande(m: Motore, g: int, cantieri: Array) -> void:
+	if int(m.s["g"][g]["citta_r"]) <= 0:
+		return
+	var best := -1
+	var bv := 0.0
 	for a in m.aree_di(g):
+		if cantieri.has(a) or not m.e_terra(a) or m.citta(a) >= 0 or m.sito(a) != "" or _nemici_in(m, a, g) > 0:
+			continue
+		var qui := m.pedine(a, g)
+		var disp := 0
+		for b in _sorgenti(m, g, a, cantieri):
+			disp += maxi(0, m.libere(b, g) - (0 if m.pedine(b, g) > m.limite(b, g) else 1))
+		if qui + disp < 12:
+			continue
+		if sostegno_dopo(m, g, a) - (12 - qui) < 2 * (m.n_citta(g) + 1) + 1:
+			continue
+		var v := float(qui + disp) + float(m.limite_base(a))
+		if v > bv:
+			bv = v
+			best = a
+	if best < 0:
+		return
+	var serve := 12 - m.pedine(best, g)
+	cantieri.append(best)
+	var srcs := _sorgenti(m, g, best, cantieri)
+	srcs.sort_custom(func(x, y): return m.pedine(x, g) - m.limite(x, g) > m.pedine(y, g) - m.limite(y, g))
+	for b in srcs:
+		if serve <= 0:
+			break
+		var lascia := 0 if m.pedine(b, g) > m.limite(b, g) else 1
+		var n := mini(serve, m.libere(b, g) - lascia)
+		if n > 0 and m.azione(g, {"k": "mossa", "da": b, "a": best, "n": n}) == "":
+			serve -= n
+
+static func _attacchi(m: Motore, g: int, forza: int, cantieri: Array = []) -> void:
+	for a in m.aree_di(g):
+		if cantieri.has(a):
+			continue
 		var f := m.libere(a, g)
 		if f < 7:
 			continue
@@ -253,9 +379,9 @@ static func _attacchi(m: Motore, g: int, forza: int) -> void:
 			m.azione(g, {"k": "mossa", "da": a, "a": b, "n": f})
 			break
 
-static func _sfoga_eccedenze(m: Motore, g: int, forza: int) -> void:
+static func _sfoga_eccedenze(m: Motore, g: int, forza: int, cantieri: Array = []) -> void:
 	for a in m.aree_di(g):
-		if m.citta(a) == g:
+		if m.citta(a) == g or cantieri.has(a):
 			continue
 		var extra := mini(m.pedine(a, g) - m.limite(a, g), m.libere(a, g))
 		if extra <= 0:
@@ -287,9 +413,15 @@ static func _sfoga_eccedenze(m: Motore, g: int, forza: int) -> void:
 			if m.azione(g, {"k": "mossa", "da": a, "a": int(o[0]), "n": n}) == "":
 				extra -= n
 
-static func _espandi(m: Motore, g: int) -> void:
+static func _espandi(m: Motore, g: int, obiettivi: Array = []) -> void:
 	for a in m.aree_di(g):
 		if m.citta(a) == g or (m.sito(a) != "" and m.citta(a) < 0 and m.pedine(a, g) <= m.limite(a, g)):
+			continue
+		var vicino_obiettivo := false
+		for o in obiettivi:
+			if m.adiacenti(a).has(o):
+				vicino_obiettivo = true
+		if vicino_obiettivo and m.pedine(a, g) <= m.limite(a, g):
 			continue
 		while m.libere(a, g) >= 2 and m.pedine(a, g) >= 2:
 			var best := -1
@@ -306,7 +438,7 @@ static func _espandi(m: Motore, g: int) -> void:
 			if m.azione(g, {"k": "mossa", "da": a, "a": best, "n": 1}) != "":
 				break
 
-static func _proteggi_riserva(m: Motore, g: int) -> void:
+static func _proteggi_riserva(m: Motore, g: int, cantieri: Array = []) -> void:
 	var nc := m.n_citta(g)
 	if nc == 0:
 		return
@@ -326,6 +458,8 @@ static func _proteggi_riserva(m: Motore, g: int) -> void:
 		for b in m.adiacenti(c):
 			if manca <= 0:
 				break
+			if cantieri.has(b):
+				continue
 			var liberi := m.libere(b, g)
 			if liberi <= 0:
 				continue
@@ -336,10 +470,12 @@ static func _proteggi_riserva(m: Motore, g: int) -> void:
 			if m.azione(g, {"k": "mossa", "da": b, "a": c, "n": n}) == "":
 				manca -= n
 
-static func _viaggi_per_mare(m: Motore, g: int) -> void:
+static func _viaggi_per_mare(m: Motore, g: int, cantieri: Array = []) -> void:
 	if m.navi_di(g).is_empty():
 		return
 	for a in m.aree_di(g):
+		if cantieri.has(a):
+			continue
 		var f := m.libere(a, g)
 		var extra := m.pedine(a, g) - m.limite(a, g)
 		var da_portare := mini(f, maxi(extra, 2 if m.pedine(a, g) >= 3 else 0))
@@ -374,9 +510,7 @@ static func costruisci(m: Motore, g: int) -> void:
 		var best := -1
 		var bv := -1e9
 		for a in cb:
-			var serve := m.pedine_per_citta(a) - int(cb[a])
-			var dopo := m.pedine_tot(g) - serve
-			if dopo < 2 * (m.n_citta(g) + 1):
+			if sostegno_dopo(m, g, a) < 2 * (m.n_citta(g) + 1) + 2:
 				continue
 			var v := float(m.limite_base(a)) - float(cb[a]) * 0.5 + (1.0 if m.sito(a) == "nero" else 0.0)
 			if v > bv:
