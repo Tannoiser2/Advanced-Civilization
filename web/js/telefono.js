@@ -599,7 +599,10 @@ function commercio(g, corpo, piede) {
       bottone('Ritira la proposta', () => manda('ritira', { id: p.id }), 'chiaro')]));
   }
   const des = Object.entries(comm.desideri || {}).filter(([h]) => Number(h) !== g && (comm.chi || []).includes(Number(h)));
-  if (des.length) corpo.appendChild(nota('Cosa cercano gli altri', des.map(([h, d]) => `${nomeG(h)}: ${(d || []).map((x) => CARTE.merci[x]?.nome || x).join(', ') || '-'}`).join('. ')));
+  if (des.length) corpo.appendChild(nota('Cosa cercano gli altri', des.map(([h, d]) => {
+    const off = (comm.offerte || {})[h] || [];
+    return `${nomeG(h)}: ${(d || []).map((x) => CARTE.merci[x]?.nome || x).join(', ') || '-'}` + (off.length ? ` (offre ${off.map((x) => CARTE.merci[x]?.nome || x).join(', ')})` : '');
+  }).join('. ')));
   corpo.appendChild(nota('La tua mano', `${me.mano.length} carte. Tieni premuta per leggere.`));
   corpo.appendChild(el('div', { classe: 'mani' }, ordina(me.mano).map((c) => cartaMerce(c))));
   piede.appendChild(bottone('Ho finito', () => chiudi('fine_commercio', {})));

@@ -634,17 +634,29 @@ static func _proponi(m: Motore, g: int, forza: int) -> bool:
 		if aperta:
 			continue
 		var cerca: Array = desideri.get(str(h), [])
-		# cosa chiedere: i tipi che voglio e che lui non colleziona (difficilmente me li darebbe)
+		var offre: Array = m.s["comm"].get("offerte", {}).get(str(h), [])
+		# cosa chiedere: prima quello che lui ha detto di poter dare e che a me serve,
+		# poi i tipi che voglio e che lui non colleziona (difficilmente me li darebbe)
 		var richiesti: Array = []
+		var intesa := 0
 		for t in voglio:
-			if not cerca.has(t):
+			if offre.has(t):
+				richiesti.append(t)
+				intesa += 1
+		if intesa > 0:
+			# la seconda carta: un'altra che offre, la più preziosa (anche se non la colleziono)
+			var altre: Array = offre.filter(func(t): return not richiesti.has(t))
+			altre.sort_custom(func(a, b): return int(Dati.merci[a]["valore"]) > int(Dati.merci[b]["valore"]))
+			richiesti.append_array(altre)
+		for t in voglio:
+			if not cerca.has(t) and not richiesti.has(t):
 				richiesti.append(t)
 		if richiesti.is_empty():
 			richiesti = voglio.duplicate()
 		var coppie: Array = []
 		for a in mini(3, richiesti.size()):
 			for b in range(a, mini(3, richiesti.size())):
-				if a != b or int(tipi.get(richiesti[a], 0)) >= 1:
+				if a != b:
 					coppie.append([richiesti[a], richiesti[b]])
 		var chiedi: Array = []
 		for c in coppie:
@@ -666,7 +678,10 @@ static func _proponi(m: Motore, g: int, forza: int) -> bool:
 					break
 			if dare.size() >= 2:
 				break
-		v += m.rng.randf() * 2.0 - float(coppie.find(chiedi))
+		v += m.rng.randf() * 2.0 - float(coppie.find(chiedi)) + float(intesa) * 6.0
+		# il maestro, da metà partita, passa le calamità a chi è più avanti
+		if forza >= 3 and not cal.is_empty() and int(m.s["turno"]) > 8:
+			v += float(m.n_citta(h) - m.n_citta(g)) * 2.0 + float(int(m.s["g"][h]["ast"]) - int(m.s["g"][g]["ast"]))
 		if v > mv:
 			mv = v
 			migliore = h

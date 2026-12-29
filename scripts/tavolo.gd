@@ -810,7 +810,11 @@ func _finestra_commercio(g: int) -> void:
 		h2.add_child(b)
 		var cerca: Array = m.s["comm"].get("desideri", {}).get(str(x), [])
 		if not cerca.is_empty():
-			h2.add_child(Stile.etichetta("(cerca %s)" % ", ".join(cerca.map(func(t): return Dati.merci[t]["nome"])), 17, Stile.corsivo()))
+			var testo := "cerca %s" % ", ".join(cerca.map(func(t): return Dati.merci[t]["nome"]))
+			var offre: Array = m.s["comm"].get("offerte", {}).get(str(x), [])
+			if not offre.is_empty():
+				testo += "; offre %s" % ", ".join(offre.map(func(t): return Dati.merci[t]["nome"]))
+			h2.add_child(Stile.etichetta("(%s)" % testo, 17, Stile.corsivo()))
 	var h3 := _riga_h(v)
 	h3.add_child(Stile.etichetta("Chiedi:", 22, Stile.grassetto()))
 	var tipi: Array = Dati.merci.keys()

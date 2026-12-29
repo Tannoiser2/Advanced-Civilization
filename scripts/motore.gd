@@ -1193,9 +1193,12 @@ func _fase_commercio() -> void:
 		for g in np():
 			if s["g"][g]["mano"].size() >= 3:
 				chi.append(g)
-		s["comm"] = {"proposte": [], "finito": [], "chi": chi, "n": 0, "giro": 0, "desideri": {}}
+		s["comm"] = {"proposte": [], "finito": [], "chi": chi, "n": 0, "giro": 0, "desideri": {}, "offerte": {}}
 		for g in chi:
 			s["comm"]["desideri"][str(g)] = desideri_automatici(g)
+			# le IA dicono anche che cosa hanno da dare («ho sale, cerco grano»); le persone lo decidono da sé
+			if s["g"][g]["tipo"] == "ia":
+				s["comm"]["offerte"][str(g)] = offerte_automatiche(g)
 		if chi.size() < 2:
 			_chiudi_commercio()
 			return
@@ -1221,6 +1224,20 @@ func desideri_automatici(g: int) -> Array:
 		var gb := Util.valore_serie(b, int(tipi[b]) + 1) - Util.valore_serie(b, int(tipi[b]))
 		return ga > gb)
 	return l.slice(0, 3)
+
+## Le merci che g è disposto a dare: quelle che non sta collezionando, a partire da quelle che gli costano meno
+func offerte_automatiche(g: int) -> Array:
+	var tipi := tipi_in_mano(g)
+	var cerca := desideri_automatici(g)
+	var l: Array = []
+	for t in tipi:
+		if Dati.merci.has(t) and not cerca.has(t):
+			l.append(t)
+	l.sort_custom(func(a, b):
+		var pa := Util.valore_serie(a, int(tipi[a])) - Util.valore_serie(a, int(tipi[a]) - 1)
+		var pb := Util.valore_serie(b, int(tipi[b])) - Util.valore_serie(b, int(tipi[b]) - 1)
+		return pa < pb)
+	return l.slice(0, 5)
 
 func _proposte_aperte() -> Array:
 	var r: Array = []
