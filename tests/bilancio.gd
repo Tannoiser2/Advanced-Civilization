@@ -47,6 +47,8 @@ func _init() -> void:
 			for l in m.s["log"]:
 				if "in rivolta" in l["m"]:
 					tot["rivolte"] += 1
+				if l["k"] == "scambio":
+					tot["scambi"] = float(tot.get("scambi", 0.0)) + 1.0
 				if "costruisce una città" in l["m"]:
 					tot["costruite"] = float(tot.get("costruite", 0.0)) + 1.0
 				for k in ["Tradimento", "Terremoto", "Superstizione", "Disordini", "Iconoclastia", "Guerra civile", "Pirateria", "Eruzione", "Carestia", "Epidemia", "Alluvione", "schiavi", "non sostiene", "si ribella", "conquista", "distrutta", "ridotta"]:
@@ -55,6 +57,6 @@ func _init() -> void:
 		print("%s: città medie %.2f" % [conf, c_conf / n_conf])
 	var n: float = tot["n"]
 	print("MEDIE  città %.2f  AST %.2f  carte civ %.2f  punti %.0f  rivolte/partita %.1f  picco città %.1f" % [tot["citta"] / n, tot["ast"] / n, tot["civ"] / n, tot["punti"] / n, tot["rivolte"] / float(confs.size() * semi), tot["max_citta"] / float(confs.size() * semi)])
-	print("città costruite per partita %.1f" % (float(tot.get("costruite", 0.0)) / float(confs.size() * semi)))
+	print("città costruite per partita %.1f, scambi per partita %.1f" % [float(tot.get("costruite", 0.0)) / float(confs.size() * semi), float(tot.get("scambi", 0.0)) / float(confs.size() * semi)])
 	print(cause)
 	quit()

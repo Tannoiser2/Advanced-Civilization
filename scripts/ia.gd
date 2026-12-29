@@ -44,7 +44,9 @@ static func gioca(m: Motore, g: int) -> bool:
 		"commercio":
 			commercia(m, g, forza)
 		"civilta":
-			m.azione(g, {"k": "compra", "carte": scegli_civilta(m, g, forza)})
+			# con poche pedine in riserva si paga col Tesoro, così le pedine tornano disponibili
+			var tp := int(m.s["g"][g]["riserva"]) < 2 * m.n_citta(g) + 8
+			m.azione(g, {"k": "compra", "carte": scegli_civilta(m, g, forza, tp), "tesoro_prima": tp})
 		"monoteismo":
 			var best := -1
 			var bv := 0
@@ -464,9 +466,11 @@ static func _proteggi_riserva(m: Motore, g: int, cantieri: Array = []) -> void:
 			if liberi <= 0:
 				continue
 			var n := mini(liberi, manca)
-			n = mini(n, m.pedine_tot(g) - tenere)
+			# le pedine oltre il limite si perderebbero comunque: quelle si possono sempre spostare
+			var oltre := maxi(0, m.pedine(b, g) - m.limite(b, g))
+			n = mini(n, oltre + maxi(0, sostegno_dopo(m, g) - tenere - 1))
 			if n <= 0:
-				return
+				continue
 			if m.azione(g, {"k": "mossa", "da": b, "a": c, "n": n}) == "":
 				manca -= n
 
@@ -557,7 +561,7 @@ static func commercia(m: Motore, g: int, forza: int) -> void:
 	for p in comm["proposte"]:
 		if int(p["da"]) == g:
 			fatte += 1
-	if fatte < 2 and int(comm.get("giro", 0)) < 40:
+	if fatte < 3 * maxi(1, comm["chi"].size() - 1) and int(comm.get("giro", 0)) < 60:
 		if _proponi(m, g, forza):
 			comm["giro"] = int(comm.get("giro", 0)) + 1
 			return
@@ -591,45 +595,74 @@ static func _proponi(m: Motore, g: int, forza: int) -> bool:
 		return false
 	var desideri: Dictionary = m.s["comm"].get("desideri", {})
 	var tipi := m.tipi_in_mano(g)
-	# il partner migliore: quello che cerca qualcosa che ho in più
+	var cal := _calamita_scambiabili(m, g)
+	# tutte le coppie già chieste a ciascuno, per non ripetere la stessa proposta
+	var gia := {}
+	for p in m.s["comm"]["proposte"]:
+		if int(p["da"]) == g:
+			var k := "%d|%s|%s" % [int(p["a"]), p["chiedi"][0], p["chiedi"][1]]
+			gia[k] = true
 	var migliore := -1
-	var mv := -1.0
+	var mv := -1e9
 	var dare_best: Array = []
+	var chiedi_best: Array = []
 	for h in m.s["comm"]["chi"]:
 		if h == g or m.s["comm"]["finito"].has(h):
 			continue
-		var gia := false
+		var aperta := false
 		for p in m.s["comm"]["proposte"]:
-			if int(p["da"]) == g and int(p["a"]) == h:
-				gia = true
-		if gia:
+			if int(p["da"]) == g and int(p["a"]) == h and p["stato"] == "aperta":
+				aperta = true
+		if aperta:
 			continue
 		var cerca: Array = desideri.get(str(h), [])
+		# cosa chiedere: i tipi che voglio e che lui non colleziona (difficilmente me li darebbe)
+		var richiesti: Array = []
+		for t in voglio:
+			if not cerca.has(t):
+				richiesti.append(t)
+		if richiesti.is_empty():
+			richiesti = voglio.duplicate()
+		var coppie: Array = []
+		for a in mini(3, richiesti.size()):
+			for b in range(a, mini(3, richiesti.size())):
+				if a != b or int(tipi.get(richiesti[a], 0)) >= 1:
+					coppie.append([richiesti[a], richiesti[b]])
+		var chiedi: Array = []
+		for c in coppie:
+			if not gia.has("%d|%s|%s" % [h, c[0], c[1]]):
+				chiedi = c
+				break
+		if chiedi.is_empty():
+			continue
+		# cosa dare: quello che lui cerca e che a me serve poco
 		var dare: Array = []
 		var v := 0.0
 		for t in cerca:
-			if voglio.slice(0, 2).has(t):
+			if chiedi.has(t) or voglio.slice(0, 2).has(t):
 				continue
 			for c in mano:
 				if Dati.tipo_carta(c) == t and not dare.has(c) and not Dati.e_calamita(c):
 					dare.append(c)
-					v += float(Dati.merci[t]["valore"])
+					v += float(Dati.merci[t]["valore"]) * 2.0
 					break
 			if dare.size() >= 2:
 				break
-		v += m.rng.randf()
-		if dare.size() >= 1 and v > mv:
+		v += m.rng.randf() * 2.0 - float(coppie.find(chiedi))
+		if v > mv:
 			mv = v
 			migliore = h
 			dare_best = dare
+			chiedi_best = chiedi
 	if migliore < 0:
 		return false
 	var h := migliore
 	var dare: Array = dare_best.duplicate()
-	# completa le dichiarate con le carte che valgono meno per lui
+	var chiedi: Array = chiedi_best
+	# completa le dichiarate con le carte che valgono meno per me
 	var poco: Array = []
 	for c in mano:
-		if not Dati.e_calamita(c) and not dare.has(c) and not voglio.slice(0, 2).has(Dati.tipo_carta(c)):
+		if not Dati.e_calamita(c) and not dare.has(c) and not chiedi.has(Dati.tipo_carta(c)) and not voglio.slice(0, 1).has(Dati.tipo_carta(c)):
 			poco.append(c)
 	poco.sort_custom(func(a, b):
 		var ta := Dati.tipo_carta(a)
@@ -642,7 +675,6 @@ static func _proponi(m: Motore, g: int, forza: int) -> bool:
 	if dare.size() < 2:
 		return false
 	var terza := ""
-	var cal := _calamita_scambiabili(m, g)
 	if forza >= 2 and not cal.is_empty():
 		terza = cal[0]
 	elif not poco.is_empty():
@@ -652,7 +684,6 @@ static func _proponi(m: Motore, g: int, forza: int) -> bool:
 	if terza == "":
 		return false
 	dare.append(terza)
-	var chiedi: Array = [voglio[0], voglio[1] if voglio.size() > 1 else voglio[0]]
 	var err := m.azione(g, {"k": "proponi", "a": h, "dare": dare, "dich": [Dati.tipo_carta(dare[0]), Dati.tipo_carta(dare[1])],
 		"chiedi_n": 3, "chiedi": chiedi})
 	return err == ""
@@ -753,6 +784,16 @@ static func valore_civ(m: Motore, g: int, c: String) -> float:
 		p += 5.0
 	if c == "medicina" and int(m.s["turno"]) > 14:
 		p += 3.0
+	# con più città conviene proteggerle dalle calamità che colpiscono più spesso
+	var nc := m.n_citta(g)
+	if nc >= 3:
+		match c:
+			"ingegneria":
+				p += 3.0
+			"misticismo", "ceramica", "medicina", "deismo":
+				p += 2.0
+			"musica", "teatro", "diritto":
+				p += 1.0
 	var v := p * 10.0
 	# crediti verso le carte che non ha ancora
 	for t in Dati.civ[c]["crediti"]:
@@ -768,7 +809,7 @@ static func valore_civ(m: Motore, g: int, c: String) -> float:
 	v += float(Dati.civ[c]["costo"]) * 0.12  # i punti contano per la vittoria
 	return v
 
-static func scegli_civilta(m: Motore, g: int, forza: int) -> Array:
+static func scegli_civilta(m: Motore, g: int, forza: int, tesoro_prima := false) -> Array:
 	var cand: Array = []
 	for c in Dati.civ:
 		if m.acquistabile(g, c):
@@ -781,7 +822,7 @@ static func scegli_civilta(m: Motore, g: int, forza: int) -> Array:
 	var scelte: Array = []
 	for x in cand:
 		var prova: Array = scelte + [x[0]]
-		var p := m.pagamento(g, prova)
+		var p := m.pagamento(g, prova, tesoro_prima)
 		if p["ok"]:
 			# evita di sprecare molto: se l'avanzo è grande e la carta vale poco, salta
 			if int(p["avanzo"]) > 40 and scelte.size() > 0:

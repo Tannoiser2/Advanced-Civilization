@@ -1402,7 +1402,8 @@ func valore_mano(g: int) -> int:
 	return tot + bonus
 
 ## Il pagamento migliore per un insieme di carte Civiltà: {ok, carte:[carte commercio], tesoro, avanzo, miniere}
-func pagamento(g: int, carte: Array) -> Dictionary:
+## tesoro_prima: usa il Tesoro prima delle carte merce (per rimettere pedine in riserva)
+func pagamento(g: int, carte: Array, tesoro_prima := false) -> Dictionary:
 	var dovuto := 0
 	for c in carte:
 		dovuto += costo_netto(g, c)
@@ -1453,7 +1454,7 @@ func pagamento(g: int, carte: Array) -> Dictionary:
 		if dal_tesoro > tesoro:
 			continue
 		var avanzo := maxi(0, v - dovuto)
-		var chiave := avanzo * 100 + usate.size() * 3 + dal_tesoro
+		var chiave := avanzo * 100 + usate.size() * 3 + (-dal_tesoro * 4 if tesoro_prima else dal_tesoro)
 		if best.is_empty() or chiave < int(best["k"]):
 			best = {"k": chiave, "ok": true, "carte": usate, "tesoro": dal_tesoro, "avanzo": avanzo, "dovuto": dovuto, "miniere": mt}
 	if best.is_empty():
@@ -1489,7 +1490,7 @@ func _azione_compra(g: int, a: Dictionary) -> String:
 		if not Dati.civ.has(c) or not acquistabile(g, c):
 			return "Non puoi comprare %s." % (Dati.civ[c]["nome"] if Dati.civ.has(c) else c)
 	if not carte.is_empty():
-		var p := pagamento(g, carte)
+		var p := pagamento(g, carte, bool(a.get("tesoro_prima", false)))
 		if not p["ok"]:
 			return "Non hai abbastanza merci e Tesoro per queste carte."
 		if not s.has("scarti"):
