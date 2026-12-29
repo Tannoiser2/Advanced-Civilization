@@ -55,6 +55,7 @@ func _init() -> void:
 					if k in l["m"] and ("città" in l["m"] or "Città" in l["m"]):
 						cause[k] = int(cause.get(k, 0)) + 1
 		print("%s: città medie %.2f" % [conf, c_conf / n_conf])
+	print("SOMME %d %f %f %f %f %f %f" % [int(tot["n"]), tot["citta"], tot["ast"], tot["civ"], tot["punti"], tot["rivolte"], float(tot.get("costruite", 0.0))])
 	var n: float = tot["n"]
 	print("MEDIE  città %.2f  AST %.2f  carte civ %.2f  punti %.0f  rivolte/partita %.1f  picco città %.1f" % [tot["citta"] / n, tot["ast"] / n, tot["civ"] / n, tot["punti"] / n, tot["rivolte"] / float(confs.size() * semi), tot["max_citta"] / float(confs.size() * semi)])
 	print("città costruite per partita %.1f, scambi per partita %.1f" % [float(tot.get("costruite", 0.0)) / float(confs.size() * semi), float(tot.get("scambi", 0.0)) / float(confs.size() * semi)])

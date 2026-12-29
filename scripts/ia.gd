@@ -46,7 +46,8 @@ static func gioca(m: Motore, g: int) -> bool:
 		"civilta":
 			# con poche pedine in riserva si paga col Tesoro, così le pedine tornano disponibili
 			var tp := int(m.s["g"][g]["riserva"]) < 2 * m.n_citta(g) + 8
-			m.azione(g, {"k": "compra", "carte": scegli_civilta(m, g, forza, tp), "tesoro_prima": tp})
+			var compra := scegli_civilta(m, g, forza, tp)
+			m.azione(g, {"k": "compra", "carte": compra, "tesoro_prima": tp})
 		"monoteismo":
 			var best := -1
 			var bv := 0
@@ -193,8 +194,25 @@ static func sostegno_dopo(m: Motore, g: int, escludi: int = -1) -> int:
 		t += mini(m.pedine(a, g), lim)
 	return t
 
+## All'inizio conviene allargarsi e raddoppiare: le prime città arrivano quando ci sono abbastanza pedine
+## per farne più d'una e sostenerle, o quando la tabella AST sta per chiederle.
+static func _aspetta_prime_citta(m: Motore, g: int) -> bool:
+	var soglia := 24
+	if soglia <= 0 or m.n_citta(g) > 0:
+		return false
+	if m.pedine_tot(g) >= soglia:
+		return false
+	# la casella AST che chiede 2 città
+	var pos := int(m.s["g"][g]["ast"])
+	for k in range(pos + 1, mini(17, pos + 3)):
+		if int(m.requisiti(g, k)["citta"]) >= 2:
+			return false
+	return true
+
 static func _piano_citta(m: Motore, g: int, cantieri: Array) -> bool:
 	if int(m.s["g"][g]["citta_r"]) <= 0:
+		return false
+	if _aspetta_prime_citta(m, g):
 		return false
 	var cand: Array = []
 	for a in m.s["in_gioco"]:
@@ -417,7 +435,7 @@ static func _sfoga_eccedenze(m: Motore, g: int, forza: int, cantieri: Array = []
 
 static func _espandi(m: Motore, g: int, obiettivi: Array = []) -> void:
 	for a in m.aree_di(g):
-		if m.citta(a) == g or (m.sito(a) != "" and m.citta(a) < 0 and m.pedine(a, g) <= m.limite(a, g)):
+		if m.citta(a) == g or obiettivi.has(a) or (m.sito(a) != "" and m.citta(a) < 0 and m.pedine(a, g) <= m.limite(a, g)):
 			continue
 		var vicino_obiettivo := false
 		for o in obiettivi:
@@ -801,13 +819,43 @@ static func valore_civ(m: Motore, g: int, c: String) -> float:
 			v += float(Dati.civ[c]["crediti"][t]) * 0.35
 	# gruppi che mancano per la tabella AST
 	var gr := m.gruppi_civ(g)
+	var nuovi_gruppi := 0
 	for x in Dati.civ[c]["gruppi"]:
 		if not gr.has(x):
+			nuovi_gruppi += 1
 			v += 25.0 if gr.size() < 5 else 0.0
 	if m.s["g"][g]["civ"].size() < 9:
 		v += 8.0
+	# la prossima soglia della tabella AST: gruppi, numero di carte o punti che mancano contano più di tutto
+	var cancello := prossimo_cancello(m, g)
+	if not cancello.is_empty():
+		var urgenza := 1.0 if int(cancello["fra"]) <= 1 else (0.6 if int(cancello["fra"]) <= 3 else 0.3)
+		if int(cancello.get("gruppi", 0)) > gr.size() and nuovi_gruppi > 0:
+			v += 120.0 * urgenza * float(nuovi_gruppi)
+		if int(cancello.get("carte", 0)) > m.s["g"][g]["civ"].size():
+			v += 60.0 * urgenza
+		if int(cancello.get("punti", 0)) > m.punti_civ(g):
+			v += float(Dati.civ[c]["costo"]) * 0.4 * urgenza
 	v += float(Dati.civ[c]["costo"]) * 0.12  # i punti contano per la vittoria
 	return v
+
+## La prossima casella AST che chiede qualcosa alle carte Civiltà: {fra: caselle di distanza, gruppi, carte, punti}
+static func prossimo_cancello(m: Motore, g: int) -> Dictionary:
+	var pos := int(m.s["g"][g]["ast"])
+	var att := int(m.requisiti(g, pos)["e"])
+	for k in range(pos + 1, 17):
+		var r := m.requisiti(g, k)
+		var d := {"fra": k - pos}
+		if int(r["e"]) > att:
+			if r.has("gruppi") and m.gruppi_civ(g).size() < int(r["gruppi"]):
+				d["gruppi"] = int(r["gruppi"])
+			if r.has("carte") and m.s["g"][g]["civ"].size() < int(r["carte"]):
+				d["carte"] = int(r["carte"])
+		if int(r["punti"]) > m.punti_civ(g):
+			d["punti"] = int(r["punti"])
+		if d.size() > 1:
+			return d
+	return {}
 
 static func scegli_civilta(m: Motore, g: int, forza: int, tesoro_prima := false) -> Array:
 	var cand: Array = []
@@ -820,7 +868,28 @@ static func scegli_civilta(m: Motore, g: int, forza: int, tesoro_prima := false)
 			cand.append([c, v / maxf(40.0, float(costo)) * 100.0 + v * 0.2])
 	cand.sort_custom(func(a, b): return float(a[1]) > float(b[1]))
 	var scelte: Array = []
+	# se la tabella AST sta per chiedere un gruppo che manca, prima viene la carta di quel gruppo
+	var cancello := prossimo_cancello(m, g)
+	if forza >= 2 and int(cancello.get("gruppi", 0)) > m.gruppi_civ(g).size() and int(cancello["fra"]) <= 2:
+		var gr := m.gruppi_civ(g)
+		var chiave := ""
+		var cmin := 99999
+		for c in Dati.civ:
+			if not m.acquistabile(g, c):
+				continue
+			var nuovo := false
+			for x in Dati.civ[c]["gruppi"]:
+				if not gr.has(x):
+					nuovo = true
+			if nuovo and m.costo_netto(g, c) < cmin:
+				cmin = m.costo_netto(g, c)
+				chiave = c
+		if chiave != "":
+			if m.pagamento(g, [chiave], tesoro_prima)["ok"]:
+				scelte = [chiave]
 	for x in cand:
+		if scelte.has(x[0]):
+			continue
 		var prova: Array = scelte + [x[0]]
 		var p := m.pagamento(g, prova, tesoro_prima)
 		if p["ok"]:
